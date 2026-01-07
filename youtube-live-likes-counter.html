@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: transparent;
+        }
+
+        body {
+            font: Arial, Helvetica, sans-serif;
+            color: #fff;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, .75);
+            padding: 10px;
+        }
+
+        .row {
+            margin: 6px 0;
+        }
+
+        .label {
+            font-size: 18px;
+            opacity: .85;
+            letter-spacing: .6px;
+        }
+
+        .val {
+            font-size: 44px;
+			font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="row">
+        <div class="label">Viewers</div>
+        <div class="val" id="viewers">0</div>
+    </div>
+    <div class="row">
+        <div class="label">Views</div>
+        <div class="val" id="views">0</div>
+    </div>
+    <div class="row">
+        <div class="label">Likes</div>
+        <div class="val" id="likes">0</div>
+    </div>
+
+    <script>
+        const API_KEY = "YOUR_API_KEY";
+        const VIDEO_ID = "YOUR_VIDEO_ID";
+        const REFRESH_MS = 10000;
+
+        const $ = (id) => document.getElementById(id);
+
+        async function tick() {
+            try {
+                const url = "https://www.googleapis.com/youtube/v3/videos"
+                    + "?part=statistics,liveStreamingDetails"
+                    + "&id=" + encodeURIComponent(VIDEO_ID)
+                    + "&key=" + encodeURIComponent(API_KEY);
+
+                const res = await fetch(url);
+                const data = await res.json();
+                const item = data?.items?.[0] || {};
+
+                $("views").textContent = item?.statistics?.viewCount;
+                $("likes").textContent = item?.statistics?.likeCount;
+                $("viewers").textContent = item?.liveStreamingDetails?.concurrentViewers;
+            } catch (e) {
+                $("views").textContent = $("likes").textContent = $("viewers").textContent = "—";
+            }
+            setTimeout(tick, REFRESH_MS);
+        }
+        tick();
+    </script>
+</body>
+
+</html>
